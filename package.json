@@ -1,12 +1,12 @@
 {
   "name": "cardnews-cards",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "description": "CardNews — Home Assistant Lovelace card library in card-news style",
   "author": "CardNews Cards contributors",
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "rollup -c",
+    "build": "rollup -c && gzip -9 -k -f dist/cardnews.js",
     "dev": "rollup -c -w"
   },
   "dependencies": {
