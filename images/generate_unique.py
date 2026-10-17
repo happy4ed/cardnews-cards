@@ -19,7 +19,7 @@ HA_KEY = '/home/ubuntu/.ssh/ha_agent'
 HA_PROXY = 'proxmox-home'
 HA_DEST = '/config/www/cardnews/heroes'
 
-GEN_TIMEOUT_S = 240
+GEN_TIMEOUT_S = 600
 TODS = ['dawn','morning','evening','night']  # copy afternoon → these
 
 

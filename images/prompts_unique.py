@@ -43,6 +43,7 @@ PROMPTS = {
     # === hero-party (2) — 조명 탭 파티 카드, switch.pati_modeu on/off ===
     'hero-party': 'modern Korean apartment living room at night transformed for a home party, warm fairy string lights draped along the wall and ceiling, purple ultraviolet floor lamp casting a soft blacklight glow across the floor, festive cozy atmosphere, subtle bokeh',
     'hero-party-off': 'the same modern Korean apartment living room at night with all party lights switched off, unlit fairy string lights draped along the wall, an unlit floor lamp in the corner, calm dim blue moonlight through the window, quiet and still',
+    'hero-battery': 'neatly arranged small white smart home devices on a light oak table in a Korean apartment: a round motion sensor, a temperature humidity sensor, a door sensor and a small window actuator, opened battery compartments with fresh CR2032 coin cells and AAA batteries beside them, soft morning daylight, calm maintenance mood',
 }
 
 def all_prompts():
