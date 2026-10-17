@@ -40,6 +40,9 @@ PROMPTS = {
     # === hero-lotto (2) ===
     'hero-lotto-latest': 'close-up of seven glossy numbered lottery balls in a row on a dark reflective surface, dramatic studio lighting, Korean 6/45 lotto aesthetic',
     'hero-lotto-auto': 'blank lottery ticket concept on a desk with abstract automated marking pattern, soft ambient studio light, minimalist',
+    # === hero-party (2) — 조명 탭 파티 카드, switch.pati_modeu on/off ===
+    'hero-party': 'modern Korean apartment living room at night transformed for a home party, warm fairy string lights draped along the wall and ceiling, purple ultraviolet floor lamp casting a soft blacklight glow across the floor, festive cozy atmosphere, subtle bokeh',
+    'hero-party-off': 'the same modern Korean apartment living room at night with all party lights switched off, unlit fairy string lights draped along the wall, an unlit floor lamp in the corner, calm dim blue moonlight through the window, quiet and still',
 }
 
 def all_prompts():

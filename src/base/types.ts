@@ -221,6 +221,17 @@ export interface CardNewsHeroInfoConfig extends HeroConfig {
 }
 
 // Room card config
+export interface OccupancyConfig {
+  /** 재실 센서. off 가 된 시각(last_changed)부터 off_delay 초 뒤 자동화가 소등한다. */
+  presence_entity: string;
+  /** 선택 — 움직임 센서 (있으면 "움직임 감지됨" 을 따로 보여준다) */
+  motion_entity?: string;
+  /** 자동화가 끄는 조명 */
+  light_entity: string;
+  /** 자동화의 `for:` 지연(초). 기본 90 */
+  off_delay?: number;
+}
+
 export interface CardNewsRoomConfig {
   type: string;
   name: string;
@@ -236,6 +247,8 @@ export interface CardNewsRoomConfig {
   status_entity?: string;
   status_text?: string;
   status_color?: StatusColor;
+  // v0.16 — 재실 자동화 상태 표시 (움직임/재실 → 소등 타이머 카운트다운)
+  occupancy?: OccupancyConfig;
   // v0.8 — glow overlay when any of these entities are on
   glow_entities?: string[];
   glow_position?: string;
