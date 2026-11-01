@@ -18,6 +18,7 @@ import type {
   CalendarEventsRow,
   VolumeRow,
   TextRow,
+  MediaControlsRow,
   StatusColor,
   HassEntity,
 } from './types.js';
@@ -730,6 +731,7 @@ export abstract class HeroCardBase extends LitElement {
     if (t === 'bar') return this._renderBarRow(row as BarRow);
     if (t === 'select') return this._renderSelectRow(row as SelectRow);
     if (t === 'text') return this._renderTextRow(row as TextRow);
+    if (t === 'media_controls') return this._renderMediaControlsRow(row as MediaControlsRow);
     if (t === 'balls') return this._renderBallsRow(row as BallsRow);
     if (t === 'forecast') return this._renderForecastRow(row as ForecastRow);
     if (t === 'calendar_events') return this._renderCalendarEventsRow(row as CalendarEventsRow);
@@ -990,8 +992,34 @@ export abstract class HeroCardBase extends LitElement {
         <input class="cn-text-input" type="text" enterkeyhint="send"
                .value=${current && !['unknown', 'unavailable'].includes(current) ? current : ''}
                placeholder=${row.placeholder ?? ''} @keydown=${onKey} />
-        <span class="cn-chip-btn-wrap">
-          <button class="cn-chip-btn" @click=${onSend}>${row.send_button ? '보내기' : '저장'}</button>
+        <span class="cn-volstep">
+          <button class="cn-volstep__btn" @click=${onSend} title=${row.send_button ? '보내기' : '저장'} aria-label=${row.send_button ? '보내기' : '저장'}>
+            <ha-icon .icon=${row.send_button ? 'mdi:send' : 'mdi:check'} style="--mdc-icon-size:18px;width:18px;height:18px"></ha-icon>
+          </button>
+        </span>
+      </div>
+    `;
+  }
+
+  /** v0.17 — media transport buttons (play/pause, next[, previous]). */
+  protected _renderMediaControlsRow(row: MediaControlsRow): TemplateResult {
+    const label = this._rowLabel(row);
+    const state = row.entity ? this._entityState(row.entity, '') : '';
+    const playing = state === 'playing' || state === 'buffering';
+    const svc = (name: string) => (ev: Event) => {
+      ev.stopPropagation();
+      if (row.entity && this.hass) this.hass.callService('media_player', name, { entity_id: row.entity });
+    };
+    const icon = (i: string) => html`<ha-icon .icon=${i} style="--mdc-icon-size:20px;width:20px;height:20px"></ha-icon>`;
+    return html`
+      <div class="cn-row cn-row--volume">
+        <span class="cn-row__icon-slot">${this._rowIcon(row)}</span>
+        <div class="cn-row__label">${label}</div>
+        <span class="cn-volstep">
+          ${row.previous ? html`<button class="cn-volstep__btn" @click=${svc('media_previous_track')} title="이전 곡" aria-label="이전 곡">${icon('mdi:skip-previous')}</button>` : nothing}
+          <button class="cn-volstep__btn ${playing ? 'cn-volstep__btn--active' : ''}" @click=${svc('media_play_pause')}
+                  title=${playing ? '일시정지' : '재생'} aria-label=${playing ? '일시정지' : '재생'}>${icon(playing ? 'mdi:pause' : 'mdi:play')}</button>
+          <button class="cn-volstep__btn" @click=${svc('media_next_track')} title="다음 곡" aria-label="다음 곡">${icon('mdi:skip-next')}</button>
         </span>
       </div>
     `;
@@ -1031,7 +1059,7 @@ export abstract class HeroCardBase extends LitElement {
           <div class="cn-row__label">${label}</div>
           <span class="cn-dropdown__current">${current ? lbl(current) : '-'}</span>
           <span class="cn-dropdown__chevron ${isOpen ? 'cn-dropdown__chevron--open' : ''}">
-            ${this._renderIcon('mdi:chevron-down', 20, 'var(--cn-text-dim, rgba(0,0,0,0.55))')}
+            ${this._renderIcon('mdi:chevron-down', 20, 'var(--cn-text-secondary)')}
           </span>
         </div>
         ${isOpen ? html`
@@ -1488,7 +1516,9 @@ export abstract class HeroCardBase extends LitElement {
         this.hass.callService('media_player', svc, { entity_id: row.entity, ...extra });
       }
     };
-    const showMute = row.mute !== false;
+    const feats = Number(entity?.attributes['supported_features'] ?? 0);
+    const muteSupported = domain !== 'media_player' || (feats & 8) !== 0;
+    const showMute = row.mute !== false && muteSupported;
     return html`
       <div class="cn-row cn-row--volume">
         <span class="cn-row__icon-slot">${this._rowIcon(row)}</span>
@@ -2404,16 +2434,17 @@ export abstract class HeroCardBase extends LitElement {
       flex: 1 1 auto;
       min-width: 0;
       height: 32px;
-      padding: 0 10px;
-      border: 1px solid var(--cn-divider);
-      border-radius: var(--cn-radius-inner);
+      padding: 0 2px;
+      border: none;
+      border-bottom: 1px solid var(--cn-text-secondary);
+      border-radius: 0;
       background: transparent;
       color: var(--cn-text-primary);
       font-family: var(--cn-font-family);
       font-size: 14px;
     }
-    .cn-text-input:focus { outline: 2px solid var(--cn-accent, #22d3ee); outline-offset: -1px; }
-    .cn-row--text .cn-chip-btn { width: 52px; }
+    .cn-text-input::placeholder { color: var(--cn-text-secondary); opacity: 0.7; }
+    .cn-text-input:focus { outline: none; border-bottom: 2px solid var(--cn-accent, #22d3ee); }
     .cn-dropdown__current {
       font-family: var(--cn-font-family);
       font-weight: 600;

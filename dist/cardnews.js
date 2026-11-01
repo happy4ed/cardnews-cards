@@ -2184,7 +2184,7 @@ function t(t,e,i,n){var s,a=arguments.length,o=a<3?e:null===n?n=Object.getOwnPro
       <div class="cn-list">
         ${e.map(t=>this._renderRow(t))}
       </div>
-    `}_rowVisibleWhen(t){const e=t.visible_when;if(!e||!e.entity)return!0;const i=this._entityState(e.entity,"");return(Array.isArray(e.state)?e.state:[e.state]).map(String).includes(i)}_shouldHideRow(t){if(t.always_show)return!1;if("header"===t.type)return!1;const e=new Set(["","-","null","undefined","unavailable","unknown","none","None","NaN"]),i=t.type??"value";if("value"===i){const i=t;if(void 0!==i.value&&null!==i.value&&""!==String(i.value).trim())return!1;if(i.value_template){const t=this._renderTemplate(i.value_template).trim();return""===t||e.has(t)}if(!i.entity)return!0;const n=this._entity(i.entity);if(!n)return!0;const s=String(n.state??"").trim();return e.has(s)}if("bar"===i){const i=t;if(void 0!==i.value&&null!==i.value)return!1;if(!i.entity)return!0;const n=this._entity(i.entity);if(!n)return!0;const s=String(n.state??"").trim();return!!e.has(s)||!Number.isFinite(Number(s))}if("balls"===i){const i=t;if(!i.entity)return!0;const n=this._entity(i.entity);if(!n)return!0;const s=String(n.state??"").trim();if(e.has(s))return!0;const a=s.replace(/\+/g," ").split(/\s+/).filter(Boolean).map(Number).filter(t=>Number.isFinite(t));return a.length<6}if("calendar_events"===i)return!1;if("forecast"===i){const e=t;if(!e.entity)return!0;const i=this._entity(e.entity);if(!i)return!0;const n=i.attributes&&i.attributes.forecast;return!Array.isArray(n)||0===n.length}if("light"===i){const e=t;return!(e.entity||e.entities&&e.entities.length)}return!t.entity&&"select"!==i}_renderRow(t){const e=t.type??"value";return"switch"===e?this._renderSwitchRow(t):"slider"===e?this._renderSliderRow(t):"bar"===e?this._renderBarRow(t):"select"===e?this._renderSelectRow(t):"text"===e?this._renderTextRow(t):"balls"===e?this._renderBallsRow(t):"forecast"===e?this._renderForecastRow(t):"calendar_events"===e?this._renderCalendarEventsRow(t):"light"===e?this._renderLightRow(t):"volume"===e?this._renderVolumeRow(t):"header"===e?this._renderHeaderRow(t):this._renderValueRow(t)}_rowIcon(t){if(!t.icon)return Y;const e=t.entity?this._entityState(t.entity,""):void 0,i=this._iconColor(t.entity,e,t.icon_color);return this._renderIcon(t.icon,24,i)}_rowLabel(t){return t.label??(t.entity?this._entityFriendly(t.entity)??t.entity:"")}_renderValueRow(t){const e=this._rowLabel(t),[i]=(t.entity??"").split(".");if("button"===i&&t.entity&&!t.value_template&&void 0===t.value){const i=e=>{e.stopPropagation(),this.hass&&t.entity&&this.hass.callService("button","press",{entity_id:t.entity})};return W`
+    `}_rowVisibleWhen(t){const e=t.visible_when;if(!e||!e.entity)return!0;const i=this._entityState(e.entity,"");return(Array.isArray(e.state)?e.state:[e.state]).map(String).includes(i)}_shouldHideRow(t){if(t.always_show)return!1;if("header"===t.type)return!1;const e=new Set(["","-","null","undefined","unavailable","unknown","none","None","NaN"]),i=t.type??"value";if("value"===i){const i=t;if(void 0!==i.value&&null!==i.value&&""!==String(i.value).trim())return!1;if(i.value_template){const t=this._renderTemplate(i.value_template).trim();return""===t||e.has(t)}if(!i.entity)return!0;const n=this._entity(i.entity);if(!n)return!0;const s=String(n.state??"").trim();return e.has(s)}if("bar"===i){const i=t;if(void 0!==i.value&&null!==i.value)return!1;if(!i.entity)return!0;const n=this._entity(i.entity);if(!n)return!0;const s=String(n.state??"").trim();return!!e.has(s)||!Number.isFinite(Number(s))}if("balls"===i){const i=t;if(!i.entity)return!0;const n=this._entity(i.entity);if(!n)return!0;const s=String(n.state??"").trim();if(e.has(s))return!0;const a=s.replace(/\+/g," ").split(/\s+/).filter(Boolean).map(Number).filter(t=>Number.isFinite(t));return a.length<6}if("calendar_events"===i)return!1;if("forecast"===i){const e=t;if(!e.entity)return!0;const i=this._entity(e.entity);if(!i)return!0;const n=i.attributes&&i.attributes.forecast;return!Array.isArray(n)||0===n.length}if("light"===i){const e=t;return!(e.entity||e.entities&&e.entities.length)}return!t.entity&&"select"!==i}_renderRow(t){const e=t.type??"value";return"switch"===e?this._renderSwitchRow(t):"slider"===e?this._renderSliderRow(t):"bar"===e?this._renderBarRow(t):"select"===e?this._renderSelectRow(t):"text"===e?this._renderTextRow(t):"media_controls"===e?this._renderMediaControlsRow(t):"balls"===e?this._renderBallsRow(t):"forecast"===e?this._renderForecastRow(t):"calendar_events"===e?this._renderCalendarEventsRow(t):"light"===e?this._renderLightRow(t):"volume"===e?this._renderVolumeRow(t):"header"===e?this._renderHeaderRow(t):this._renderValueRow(t)}_rowIcon(t){if(!t.icon)return Y;const e=t.entity?this._entityState(t.entity,""):void 0,i=this._iconColor(t.entity,e,t.icon_color);return this._renderIcon(t.icon,24,i)}_rowLabel(t){return t.label??(t.entity?this._entityFriendly(t.entity)??t.entity:"")}_renderValueRow(t){const e=this._rowLabel(t),[i]=(t.entity??"").split(".");if("button"===i&&t.entity&&!t.value_template&&void 0===t.value){const i=e=>{e.stopPropagation(),this.hass&&t.entity&&this.hass.callService("button","press",{entity_id:t.entity})};return W`
         <div class="cn-row cn-row--value">
           <span class="cn-row__icon-slot">${this._rowIcon(t)}</span>
           <div class="cn-row__label">${e}</div>
@@ -2262,8 +2262,21 @@ function t(t,e,i,n){var s,a=arguments.length,o=a<3?e:null===n?n=Object.getOwnPro
         <input class="cn-text-input" type="text" enterkeyhint="send"
                .value=${i&&!["unknown","unavailable"].includes(i)?i:""}
                placeholder=${t.placeholder??""} @keydown=${t=>{t.stopPropagation(),"Enter"===t.key&&(t.preventDefault(),n(t.target))}} />
-        <span class="cn-chip-btn-wrap">
-          <button class="cn-chip-btn" @click=${t=>{t.stopPropagation();const e=t.currentTarget.closest(".cn-row--text");n(e?.querySelector("input")??null)}}>${t.send_button?"보내기":"저장"}</button>
+        <span class="cn-volstep">
+          <button class="cn-volstep__btn" @click=${t=>{t.stopPropagation();const e=t.currentTarget.closest(".cn-row--text");n(e?.querySelector("input")??null)}} title=${t.send_button?"보내기":"저장"} aria-label=${t.send_button?"보내기":"저장"}>
+            <ha-icon .icon=${t.send_button?"mdi:send":"mdi:check"} style="--mdc-icon-size:18px;width:18px;height:18px"></ha-icon>
+          </button>
+        </span>
+      </div>
+    `}_renderMediaControlsRow(t){const e=this._rowLabel(t),i=t.entity?this._entityState(t.entity,""):"",n="playing"===i||"buffering"===i,s=e=>i=>{i.stopPropagation(),t.entity&&this.hass&&this.hass.callService("media_player",e,{entity_id:t.entity})},a=t=>W`<ha-icon .icon=${t} style="--mdc-icon-size:20px;width:20px;height:20px"></ha-icon>`;return W`
+      <div class="cn-row cn-row--volume">
+        <span class="cn-row__icon-slot">${this._rowIcon(t)}</span>
+        <div class="cn-row__label">${e}</div>
+        <span class="cn-volstep">
+          ${t.previous?W`<button class="cn-volstep__btn" @click=${s("media_previous_track")} title="이전 곡" aria-label="이전 곡">${a("mdi:skip-previous")}</button>`:Y}
+          <button class="cn-volstep__btn ${n?"cn-volstep__btn--active":""}" @click=${s("media_play_pause")}
+                  title=${n?"일시정지":"재생"} aria-label=${n?"일시정지":"재생"}>${a(n?"mdi:pause":"mdi:play")}</button>
+          <button class="cn-volstep__btn" @click=${s("media_next_track")} title="다음 곡" aria-label="다음 곡">${a("mdi:skip-next")}</button>
         </span>
       </div>
     `}_renderSelectRow(t){const e=this._rowLabel(t),i=t.entity?this._entity(t.entity):void 0,n=i?String(i.state??""):"",s=i?.attributes?.options,a=Array.isArray(s)?s.map(String):[],o=t.entity??"",r=!!this._openSelects[o],c=t=>{t.stopPropagation(),this._openSelects={...this._openSelects,[o]:!r}},l=e=>t.option_labels?.[e]??e,d=(e,i)=>{if(e.stopPropagation(),t.entity&&this.hass&&i){const e=t.option_actions?.[i];if(e){const[t,i]=e.service.split(".");this.hass.callService(t,i,e.data??{})}else{const[e]=t.entity.split(".");this.hass.callService("select"===e?"select":"input_select","select_option",{entity_id:t.entity,option:i})}}this._openSelects={...this._openSelects,[o]:!1}};return W`
@@ -2273,7 +2286,7 @@ function t(t,e,i,n){var s,a=arguments.length,o=a<3?e:null===n?n=Object.getOwnPro
           <div class="cn-row__label">${e}</div>
           <span class="cn-dropdown__current">${n?l(n):"-"}</span>
           <span class="cn-dropdown__chevron ${r?"cn-dropdown__chevron--open":""}">
-            ${this._renderIcon("mdi:chevron-down",20,"var(--cn-text-dim, rgba(0,0,0,0.55))")}
+            ${this._renderIcon("mdi:chevron-down",20,"var(--cn-text-secondary)")}
           </span>
         </div>
         ${r?W`
@@ -2361,7 +2374,7 @@ function t(t,e,i,n){var s,a=arguments.length,o=a<3?e:null===n?n=Object.getOwnPro
           ${i}
         </div>
       </ha-card>
-    `}_renderVolumeRow(t){const e=this._rowLabel(t),i=t.entity?this._entity(t.entity):void 0,[n]=(t.entity??"").split(".");let s=0,a=!1;if(i)if("media_player"===n){const t=Number(i.attributes.volume_level);s=Number.isFinite(t)?Math.round(100*t):0,a=!!i.attributes.is_volume_muted}else{const t=Number(i.state);s=Number.isFinite(t)?Math.round(t):0}const o=(e,i={})=>{t.entity&&this.hass&&"media_player"===n&&this.hass.callService("media_player",e,{entity_id:t.entity,...i})},r=!1!==t.mute;return W`
+    `}_renderVolumeRow(t){const e=this._rowLabel(t),i=t.entity?this._entity(t.entity):void 0,[n]=(t.entity??"").split(".");let s=0,a=!1;if(i)if("media_player"===n){const t=Number(i.attributes.volume_level);s=Number.isFinite(t)?Math.round(100*t):0,a=!!i.attributes.is_volume_muted}else{const t=Number(i.state);s=Number.isFinite(t)?Math.round(t):0}const o=(e,i={})=>{t.entity&&this.hass&&"media_player"===n&&this.hass.callService("media_player",e,{entity_id:t.entity,...i})},r=Number(i?.attributes.supported_features??0),c="media_player"!==n||!!(8&r),l=!1!==t.mute&&c;return W`
       <div class="cn-row cn-row--volume">
         <span class="cn-row__icon-slot">${this._rowIcon(t)}</span>
         <div class="cn-row__label">${e}</div>
@@ -2369,7 +2382,7 @@ function t(t,e,i,n){var s,a=arguments.length,o=a<3?e:null===n?n=Object.getOwnPro
           <button class="cn-volstep__btn" @click=${()=>o("volume_down")} title="볼륨 -">−</button>
           <span class="cn-volstep__val">${s}%</span>
           <button class="cn-volstep__btn" @click=${()=>o("volume_up")} title="볼륨 +">+</button>
-          ${r?W`
+          ${l?W`
             <button class="cn-volstep__btn cn-volstep__btn--mute ${a?"cn-volstep__btn--active":""}"
                     @click=${()=>o("volume_mute",{is_volume_muted:!a})} title="음소거">
               <ha-icon .icon=${a?"mdi:volume-off":"mdi:volume-high"} style="--mdc-icon-size:18px;width:18px;height:18px"></ha-icon>
@@ -3131,16 +3144,17 @@ function t(t,e,i,n){var s,a=arguments.length,o=a<3?e:null===n?n=Object.getOwnPro
       flex: 1 1 auto;
       min-width: 0;
       height: 32px;
-      padding: 0 10px;
-      border: 1px solid var(--cn-divider);
-      border-radius: var(--cn-radius-inner);
+      padding: 0 2px;
+      border: none;
+      border-bottom: 1px solid var(--cn-text-secondary);
+      border-radius: 0;
       background: transparent;
       color: var(--cn-text-primary);
       font-family: var(--cn-font-family);
       font-size: 14px;
     }
-    .cn-text-input:focus { outline: 2px solid var(--cn-accent, #22d3ee); outline-offset: -1px; }
-    .cn-row--text .cn-chip-btn { width: 52px; }
+    .cn-text-input::placeholder { color: var(--cn-text-secondary); opacity: 0.7; }
+    .cn-text-input:focus { outline: none; border-bottom: 2px solid var(--cn-accent, #22d3ee); }
     .cn-dropdown__current {
       font-family: var(--cn-font-family);
       font-weight: 600;

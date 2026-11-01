@@ -113,7 +113,7 @@ export interface HeroConfig {
 
 // --- Row types (v0.4) --------------------------------------------------
 
-export type ListRowType = 'value' | 'switch' | 'slider' | 'bar' | 'select' | 'balls' | 'forecast' | 'light' | 'calendar_events' | 'volume' | 'header' | 'text';
+export type ListRowType = 'value' | 'switch' | 'slider' | 'bar' | 'select' | 'balls' | 'forecast' | 'light' | 'calendar_events' | 'volume' | 'header' | 'text' | 'media_controls';
 
 export interface BaseRow {
   type?: ListRowType;
@@ -173,6 +173,12 @@ export interface SelectRow extends BaseRow {
 
 /** v0.17 — free-text input bound to a text.* entity; Enter/send sets the value
  *  and optionally presses a button.* entity afterwards. */
+/** v0.17 — play/pause + next-track buttons for a media_player. */
+export interface MediaControlsRow extends BaseRow {
+  type: 'media_controls';
+  previous?: boolean; // show previous-track button (default false)
+}
+
 export interface TextRow extends BaseRow {
   type: 'text';
   placeholder?: string;
@@ -222,7 +228,7 @@ export interface HeaderRow extends BaseRow {
   text?: string;
 }
 
-export type ListItem = ValueRow | SwitchRow | SliderRow | BarRow | SelectRow | BallsRow | ForecastRow | LightRow | CalendarEventsRow | VolumeRow | HeaderRow | TextRow;
+export type ListItem = ValueRow | SwitchRow | SliderRow | BarRow | SelectRow | BallsRow | ForecastRow | LightRow | CalendarEventsRow | VolumeRow | HeaderRow | TextRow | MediaControlsRow;
 
 export interface ActionConfig {
   action?: 'more-info' | 'toggle' | 'call-service' | 'none' | 'navigate' | 'url';
