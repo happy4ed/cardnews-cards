@@ -111,7 +111,7 @@ export interface HeroConfig {
 
 // --- Row types (v0.4) --------------------------------------------------
 
-export type ListRowType = 'value' | 'switch' | 'slider' | 'bar' | 'select' | 'balls' | 'forecast' | 'light' | 'calendar_events' | 'volume' | 'header';
+export type ListRowType = 'value' | 'switch' | 'slider' | 'bar' | 'select' | 'balls' | 'forecast' | 'light' | 'calendar_events' | 'volume' | 'header' | 'text';
 
 export interface BaseRow {
   type?: ListRowType;
@@ -121,6 +121,8 @@ export interface BaseRow {
   entity?: string;
   // v0.14 — opt-out of auto-hide when entity state is empty/unavailable
   always_show?: boolean;
+  // v0.17 — show the row only while another entity is in one of these states
+  visible_when?: { entity: string; state: string | string[] };
 }
 
 export interface ValueRow extends BaseRow {
@@ -132,6 +134,10 @@ export interface ValueRow extends BaseRow {
 
 export interface SwitchRow extends BaseRow {
   type: 'switch';
+  // v0.17 — states that count as "on" (default ['on']), and a service to call
+  // with entity_id instead of homeassistant.toggle (e.g. media_player.media_play_pause)
+  on_states?: string[];
+  service?: string;
   light_entity?: string;
   light_entities?: string[];
   light_labels?: string[];
@@ -156,7 +162,19 @@ export interface BarRow extends BaseRow {
 
 export interface SelectRow extends BaseRow {
   type: 'select';
-  // input_select.* entity — options come from entity.attributes.options
+  // input_select.* / select.* entity — options come from entity.attributes.options
+  // v0.17 — display labels per option value
+  option_labels?: Record<string, string>;
+  // v0.17 — per-option service instead of select_option, e.g. { photo: { service: 'script.frame_photo_mode' } }
+  option_actions?: Record<string, { service: string; data?: Record<string, unknown> }>;
+}
+
+/** v0.17 — free-text input bound to a text.* entity; Enter/send sets the value
+ *  and optionally presses a button.* entity afterwards. */
+export interface TextRow extends BaseRow {
+  type: 'text';
+  placeholder?: string;
+  send_button?: string;
 }
 
 export interface BallsRow extends BaseRow {
@@ -202,7 +220,7 @@ export interface HeaderRow extends BaseRow {
   text?: string;
 }
 
-export type ListItem = ValueRow | SwitchRow | SliderRow | BarRow | SelectRow | BallsRow | ForecastRow | LightRow | CalendarEventsRow | VolumeRow | HeaderRow;
+export type ListItem = ValueRow | SwitchRow | SliderRow | BarRow | SelectRow | BallsRow | ForecastRow | LightRow | CalendarEventsRow | VolumeRow | HeaderRow | TextRow;
 
 export interface ActionConfig {
   action?: 'more-info' | 'toggle' | 'call-service' | 'none' | 'navigate' | 'url';

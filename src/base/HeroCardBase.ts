@@ -17,6 +17,7 @@ import type {
   LightRow,
   CalendarEventsRow,
   VolumeRow,
+  TextRow,
   StatusColor,
   HassEntity,
 } from './types.js';
@@ -635,13 +636,22 @@ export abstract class HeroCardBase extends LitElement {
 
   protected renderList(items: ListItem[] | undefined): TemplateResult | typeof nothing {
     if (!items || items.length === 0) return nothing;
-    const visible = items.filter((item) => !this._shouldHideRow(item));
+    const visible = items.filter((item) => this._rowVisibleWhen(item) && !this._shouldHideRow(item));
     if (visible.length === 0) return nothing;
     return html`
       <div class="cn-list">
         ${visible.map((item) => this._renderRow(item))}
       </div>
     `;
+  }
+
+  /** v0.17 — `visible_when: { entity, state }` gate. */
+  protected _rowVisibleWhen(row: ListItem): boolean {
+    const vw = row.visible_when;
+    if (!vw || !vw.entity) return true;
+    const st = this._entityState(vw.entity, '');
+    const want = Array.isArray(vw.state) ? vw.state : [vw.state];
+    return want.map(String).includes(st);
   }
 
   /** v0.14 — auto-hide rule: skip rendering a row when its data source has no
@@ -714,6 +724,7 @@ export abstract class HeroCardBase extends LitElement {
     if (t === 'slider') return this._renderSliderRow(row as SliderRow);
     if (t === 'bar') return this._renderBarRow(row as BarRow);
     if (t === 'select') return this._renderSelectRow(row as SelectRow);
+    if (t === 'text') return this._renderTextRow(row as TextRow);
     if (t === 'balls') return this._renderBallsRow(row as BallsRow);
     if (t === 'forecast') return this._renderForecastRow(row as ForecastRow);
     if (t === 'calendar_events') return this._renderCalendarEventsRow(row as CalendarEventsRow);
@@ -793,9 +804,15 @@ export abstract class HeroCardBase extends LitElement {
   protected _renderSwitchRow(row: SwitchRow): TemplateResult {
     const label = this._rowLabel(row);
     const state = row.entity ? this._entityState(row.entity, 'off') : 'off';
-    const on = state === 'on';
+    const on = (row.on_states ?? ['on']).includes(state);
     const toggle = () => {
-      if (row.entity) this._callToggle(row.entity);
+      if (!row.entity) return;
+      if (row.service && this.hass) {
+        const [d, svc] = row.service.split('.');
+        this.hass.callService(d, svc, { entity_id: row.entity });
+      } else {
+        this._callToggle(row.entity);
+      }
     };
     const onKey = (ev: KeyboardEvent) => {
       if (ev.key === 'Enter' || ev.key === ' ') {
@@ -939,6 +956,42 @@ export abstract class HeroCardBase extends LitElement {
 
   // ---------- v0.14: select / balls / forecast rows ----------
 
+  /** v0.17 — text input row: text.set_value then optional button.press. */
+  protected _renderTextRow(row: TextRow): TemplateResult {
+    const label = this._rowLabel(row);
+    const current = row.entity ? this._entityState(row.entity, '') : '';
+    const send = (input: HTMLInputElement | null) => {
+      if (!input || !row.entity || !this.hass) return;
+      const v = input.value.trim();
+      if (!v) return;
+      this.hass.callService('text', 'set_value', { entity_id: row.entity, value: v }).then(() => {
+        if (row.send_button && this.hass) this.hass.callService('button', 'press', { entity_id: row.send_button });
+      });
+      input.blur();
+    };
+    const onKey = (ev: KeyboardEvent) => {
+      ev.stopPropagation();
+      if (ev.key === 'Enter') { ev.preventDefault(); send(ev.target as HTMLInputElement); }
+    };
+    const onSend = (ev: Event) => {
+      ev.stopPropagation();
+      const wrap = (ev.currentTarget as HTMLElement).closest('.cn-row--text');
+      send(wrap?.querySelector('input') ?? null);
+    };
+    return html`
+      <div class="cn-row cn-row--text" @click=${(ev: Event) => ev.stopPropagation()}>
+        <span class="cn-row__icon-slot">${this._rowIcon(row)}</span>
+        <div class="cn-row__label">${label}</div>
+        <input class="cn-text-input" type="text" enterkeyhint="send"
+               .value=${current && !['unknown', 'unavailable'].includes(current) ? current : ''}
+               placeholder=${row.placeholder ?? ''} @keydown=${onKey} />
+        <span class="cn-chip-btn-wrap">
+          <button class="cn-chip-btn" @click=${onSend}>${row.send_button ? '보내기' : '저장'}</button>
+        </span>
+      </div>
+    `;
+  }
+
   protected _renderSelectRow(row: SelectRow): TemplateResult {
     const label = this._rowLabel(row);
     const entity = row.entity ? this._entity(row.entity) : undefined;
@@ -951,10 +1004,18 @@ export abstract class HeroCardBase extends LitElement {
       ev.stopPropagation();
       this._openSelects = { ...this._openSelects, [key]: !isOpen };
     };
+    const lbl = (v: string) => row.option_labels?.[v] ?? v;
     const pick = (ev: Event, v: string) => {
       ev.stopPropagation();
       if (row.entity && this.hass && v) {
-        this.hass.callService('input_select', 'select_option', { entity_id: row.entity, option: v });
+        const act = row.option_actions?.[v];
+        if (act) {
+          const [d, svc] = act.service.split('.');
+          this.hass.callService(d, svc, act.data ?? {});
+        } else {
+          const [domain] = row.entity.split('.');
+          this.hass.callService(domain === 'select' ? 'select' : 'input_select', 'select_option', { entity_id: row.entity, option: v });
+        }
       }
       this._openSelects = { ...this._openSelects, [key]: false };
     };
@@ -963,7 +1024,7 @@ export abstract class HeroCardBase extends LitElement {
         <div class="cn-row cn-row--select cn-row--clickable ${isOpen ? 'cn-row--select-open' : ''}" @click=${toggle}>
           <span class="cn-row__icon-slot">${this._rowIcon(row)}</span>
           <div class="cn-row__label">${label}</div>
-          <span class="cn-dropdown__current">${current || '-'}</span>
+          <span class="cn-dropdown__current">${current ? lbl(current) : '-'}</span>
           <span class="cn-dropdown__chevron ${isOpen ? 'cn-dropdown__chevron--open' : ''}">
             ${this._renderIcon('mdi:chevron-down', 20, 'var(--cn-text-dim, rgba(0,0,0,0.55))')}
           </span>
@@ -977,7 +1038,7 @@ export abstract class HeroCardBase extends LitElement {
                 ${opt === current
                   ? html`<span class="cn-dropdown__check">${this._renderIcon('mdi:check', 16, 'var(--cn-accent, #22d3ee)')}</span>`
                   : html`<span class="cn-dropdown__check"></span>`}
-                <span class="cn-dropdown__opt-lbl">${opt}</span>
+                <span class="cn-dropdown__opt-lbl">${lbl(opt)}</span>
               </div>
             `)}
           </div>
@@ -2333,6 +2394,21 @@ export abstract class HeroCardBase extends LitElement {
 
         /* --- v0.15 inline accordion dropdown (replaces native <select>) --- */
     .cn-row--select { align-items: center; }
+    .cn-row--text .cn-row__label { flex: 0 0 auto; }
+    .cn-text-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--cn-divider);
+      border-radius: var(--cn-radius-inner);
+      background: transparent;
+      color: var(--cn-text-primary);
+      font-family: var(--cn-font-family);
+      font-size: 14px;
+    }
+    .cn-text-input:focus { outline: 2px solid var(--cn-accent, #22d3ee); outline-offset: -1px; }
+    .cn-row--text .cn-chip-btn { width: 52px; }
     .cn-dropdown__current {
       font-family: var(--cn-font-family);
       font-weight: 600;
