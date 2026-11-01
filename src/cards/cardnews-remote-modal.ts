@@ -289,15 +289,20 @@ export class CardnewsRemoteModal extends LitElement {
     room?: string;
     onsu?: string;
     away?: string;
+    presence?: string;
+    timer?: string;
   } {
     const base = this.entity.split('.')[1] ?? '';
     const states = this.hass?.states ?? {};
-    const pick = (id: string): string | undefined => (states[id] ? id : undefined);
+    const pick = (...ids: string[]): string | undefined => ids.find((id) => states[id]);
+    // sihas 2.0+ 엔티티 우선, 옛 패치 엔티티는 폴백.
     return {
-      mode: pick(`select.${base}_operation_mode`),
-      room: pick(`number.${base}_room_temp`),
-      onsu: pick(`number.${base}_hot_water_temp`),
+      mode: pick(`select.${base}_operation_mode`, `select.${base}_operation_mode_2`),
+      room: pick(`number.${base}_room_temperature`, `number.${base}_room_temp`),
+      onsu: pick(`number.${base}_hot_water_temperature`, `number.${base}_hot_water_temp`),
       away: pick(`switch.${base}_away_mode`),
+      presence: pick(`select.${base}_presence`),
+      timer: pick(`switch.${base}_timer`),
     };
   }
 
@@ -330,11 +335,31 @@ export class CardnewsRemoteModal extends LitElement {
     };
   }
 
+  /** climate 이 지원하는 '켜짐' 모드. sihas 2.0 은 off/heat 뿐, 옛 버전은 auto. */
+  private _boilerOnMode(): string {
+    const modes = (this._ent()?.attributes.hvac_modes as string[] | undefined) ?? [];
+    return modes.includes('auto') ? 'auto' : 'heat';
+  }
+
   private _boilerPower(on: boolean): void {
     this.hass?.callService('climate', 'set_hvac_mode', {
       entity_id: this.entity,
-      hvac_mode: on ? 'auto' : 'off',
+      hvac_mode: on ? this._boilerOnMode() : 'off',
     });
+  }
+
+  private _boilerSetAway(away: boolean): void {
+    const ids = this._boilerEntities();
+    if (ids.presence) {
+      this._boilerSetMode(ids.presence, away ? '외출' : '재실');
+    } else if (ids.away) {
+      this._boilerToggleSwitch(ids.away, away);
+    } else {
+      this.hass?.callService('climate', 'set_hvac_mode', {
+        entity_id: this.entity,
+        hvac_mode: away ? 'fan_only' : 'auto',
+      });
+    }
   }
 
   private _boilerSetMode(selEntity: string, option: string): void {
@@ -354,6 +379,11 @@ export class CardnewsRemoteModal extends LitElement {
   }
 
   private _boilerSetSchedule(scheduled: boolean): void {
+    const { timer } = this._boilerEntities();
+    if (timer) {
+      this._boilerToggleSwitch(timer, scheduled);
+      return;
+    }
     this.hass?.callService('climate', 'set_hvac_mode', {
       entity_id: this.entity,
       hvac_mode: scheduled ? 'heat' : 'auto',
@@ -370,15 +400,20 @@ export class CardnewsRemoteModal extends LitElement {
     // 실내 설정온도는 통합이 unavailable 로 내려도 climate 쪽 target 으로 메운다.
     const room = this._numState(ids.room, Number(e?.attributes.temperature), 10, 40);
     const onsu = this._numState(ids.onsu, undefined, 35, 60);
+    const presSt = ids.presence ? this.hass?.states[ids.presence] : undefined;
     const awaySt = ids.away ? this.hass?.states[ids.away] : undefined;
-    const isAway = awaySt ? awaySt.state === 'on' : e?.state === 'fan_only';
-    const isSched = e?.state === 'heat';
+    const isAway = presSt
+      ? presSt.state === '외출'
+      : awaySt ? awaySt.state === 'on' : e?.state === 'fan_only';
+    const timerSt = ids.timer ? this.hass?.states[ids.timer] : undefined;
+    const isSched = timerSt ? timerSt.state === 'on' : e?.state === 'heat';
     const roomCur = e?.attributes.current_temperature;
 
     const modeIcon: Record<string, string> = {
       '실내': 'mdi:home-thermometer',
       '온수': 'mdi:water-boiler',
       '실내+온수': 'mdi:home-plus',
+      '온돌': 'mdi:heating-coil',
     };
 
     return html`
@@ -470,13 +505,7 @@ export class CardnewsRemoteModal extends LitElement {
             <button
               class="cn-btn cn-btn--seg ${!isAway ? 'cn-btn--active' : ''}"
               ?disabled=${!isOn}
-              @click=${() =>
-                ids.away
-                  ? this._boilerToggleSwitch(ids.away, false)
-                  : this.hass?.callService('climate', 'set_hvac_mode', {
-                      entity_id: this.entity,
-                      hvac_mode: 'auto',
-                    })}
+              @click=${() => this._boilerSetAway(false)}
             >
               <ha-icon .icon=${'mdi:home'} style="--mdc-icon-size:16px;width:16px;height:16px"></ha-icon>
               <span>재실</span>
@@ -484,13 +513,7 @@ export class CardnewsRemoteModal extends LitElement {
             <button
               class="cn-btn cn-btn--seg ${isAway ? 'cn-btn--active' : ''}"
               ?disabled=${!isOn}
-              @click=${() =>
-                ids.away
-                  ? this._boilerToggleSwitch(ids.away, true)
-                  : this.hass?.callService('climate', 'set_hvac_mode', {
-                      entity_id: this.entity,
-                      hvac_mode: 'fan_only',
-                    })}
+              @click=${() => this._boilerSetAway(true)}
             >
               <ha-icon .icon=${'mdi:walk'} style="--mdc-icon-size:16px;width:16px;height:16px"></ha-icon>
               <span>외출</span>
