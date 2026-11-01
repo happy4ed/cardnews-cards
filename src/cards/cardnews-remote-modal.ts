@@ -400,6 +400,12 @@ export class CardnewsRemoteModal extends LitElement {
     // 실내 설정온도는 통합이 unavailable 로 내려도 climate 쪽 target 으로 메운다.
     const room = this._numState(ids.room, Number(e?.attributes.temperature), 10, 40);
     const onsu = this._numState(ids.onsu, undefined, 35, 60);
+    // 운전모드에 없는 쪽 설정온도는 dim + 조작 막기 (실내 → 온수 dim, 온수 → 실내 dim).
+    // 옛 통합의 mode_on 속성이 없는 sihas 2.0+ 에서도 동작하도록 select 상태로 판단한다.
+    if (curMode) {
+      if (!curMode.includes('실내')) room.usable = false;
+      if (!curMode.includes('온수')) onsu.usable = false;
+    }
     const presSt = ids.presence ? this.hass?.states[ids.presence] : undefined;
     const awaySt = ids.away ? this.hass?.states[ids.away] : undefined;
     const isAway = presSt
