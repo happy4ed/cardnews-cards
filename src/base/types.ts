@@ -91,6 +91,8 @@ export interface HeroConfig {
   subtitle_template?: string;
   hero_image?: string;
   hero_image_by_state?: HeroImageByState;
+  // v0.17 — mini-jinja template rendering a hero image base name
+  hero_image_template?: string;
   hero_image_entity?: string;
   room?: string;
   status_entity?: string;

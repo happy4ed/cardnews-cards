@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "jobs": [
+  {
+   "id": "photo-dawn",
+   "mode": "edit",
+   "edit_target": "generated-images/hero-media-kitchen-frame-anchor.png",
+   "prompt": "Keep the exact same kitchen wall, digital photo frame position and size, camera angle, countertop objects and window unchanged. Change the time to early dawn: soft dim bluish pre-sunrise light from the window, quiet and calm, low light in the room. The frame screen is ON and keeps showing the same warm family photo, glowing naturally.",
+   "out": "generated-images/hero-media-kitchen-frame-photo-dawn.png"
+  },
+  {
+   "id": "photo-morning",
+   "mode": "edit",
+   "edit_target": "generated-images/hero-media-kitchen-frame-anchor.png",
+   "prompt": "Keep the exact same kitchen wall, digital photo frame position and size, camera angle, countertop objects and window unchanged. Change the time to a fresh bright morning: cool clean morning sunlight from the window, crisp soft shadows. The frame screen is ON and keeps showing the same warm family photo, glowing naturally.",
+   "out": "generated-images/hero-media-kitchen-frame-photo-morning.png"
+  },
+  {
+   "id": "photo-evening",
+   "mode": "edit",
+   "edit_target": "generated-images/hero-media-kitchen-frame-anchor.png",
+   "prompt": "Keep the exact same kitchen wall, digital photo frame position and size, camera angle, countertop objects and window unchanged. Change the time to evening: warm golden-orange sunset light from the window, warm under-cabinet lights glowing softly. The frame screen is ON and keeps showing the same warm family photo, glowing naturally.",
+   "out": "generated-images/hero-media-kitchen-frame-photo-evening.png"
+  },
+  {
+   "id": "photo-night",
+   "mode": "edit",
+   "edit_target": "generated-images/hero-media-kitchen-frame-anchor.png",
+   "prompt": "Keep the exact same kitchen wall, digital photo frame position and size, camera angle, countertop objects and window unchanged. Change the time to night: the window is dark with distant city lights, the room lit only by a dim warm under-cabinet light, cozy and dark. The frame screen is ON and keeps showing the same warm family photo, glowing naturally.",
+   "out": "generated-images/hero-media-kitchen-frame-photo-night.png"
+  },
+  {
+   "id": "movie-dawn",
+   "mode": "edit",
+   "edit_target": "generated-images/hero-media-kitchen-frame-anchor.png",
+   "prompt": "Keep the exact same kitchen wall, digital photo frame position and size, camera angle, countertop objects and window unchanged. Change the time to early dawn: soft dim bluish pre-sunrise light from the window, quiet and calm, low light in the room. The frame screen is ON but now shows a cinematic movie soundtrack player instead of the family photo: a dramatic vintage-style movie poster artwork with rich deep colors filling the screen and a thin minimal music progress bar near the bottom, no readable text, the screen glow softly lighting the wall.",
+   "out": "generated-images/hero-media-kitchen-frame-movie-dawn.png"
+  },
+  {
+   "id": "movie-morning",
+   "mode": "edit",
+   "edit_target": "generated-images/hero-media-kitchen-frame-anchor.png",
+   "prompt": "Keep the exact same kitchen wall, digital photo frame position and size, camera angle, countertop objects and window unchanged. Change the time to a fresh bright morning: cool clean morning sunlight from the window, crisp soft shadows. The frame screen is ON but now shows a cinematic movie soundtrack player instead of the family photo: a dramatic vintage-style movie poster artwork with rich deep colors filling the screen and a thin minimal music progress bar near the bottom, no readable text, the screen glow softly lighting the wall.",
+   "out": "generated-images/hero-media-kitchen-frame-movie-morning.png"
+  },
+  {
+   "id": "movie-afternoon",
+   "mode": "edit",
+   "edit_target": "generated-images/hero-media-kitchen-frame-anchor.png",
+   "prompt": "Keep the exact same kitchen wall, digital photo frame position and size, camera angle, countertop objects and window unchanged. The frame screen is ON but now shows a cinematic movie soundtrack player instead of the family photo: a dramatic vintage-style movie poster artwork with rich deep colors filling the screen and a thin minimal music progress bar near the bottom, no readable text, the screen glow softly lighting the wall.",
+   "out": "generated-images/hero-media-kitchen-frame-movie-afternoon.png"
+  },
+  {
+   "id": "movie-evening",
+   "mode": "edit",
+   "edit_target": "generated-images/hero-media-kitchen-frame-anchor.png",
+   "prompt": "Keep the exact same kitchen wall, digital photo frame position and size, camera angle, countertop objects and window unchanged. Change the time to evening: warm golden-orange sunset light from the window, warm under-cabinet lights glowing softly. The frame screen is ON but now shows a cinematic movie soundtrack player instead of the family photo: a dramatic vintage-style movie poster artwork with rich deep colors filling the screen and a thin minimal music progress bar near the bottom, no readable text, the screen glow softly lighting the wall.",
+   "out": "generated-images/hero-media-kitchen-frame-movie-evening.png"
+  },
+  {
+   "id": "movie-night",
+   "mode": "edit",
+   "edit_target": "generated-images/hero-media-kitchen-frame-anchor.png",
+   "prompt": "Keep the exact same kitchen wall, digital photo frame position and size, camera angle, countertop objects and window unchanged. Change the time to night: the window is dark with distant city lights, the room lit only by a dim warm under-cabinet light, cozy and dark. The frame screen is ON but now shows a cinematic movie soundtrack player instead of the family photo: a dramatic vintage-style movie poster artwork with rich deep colors filling the screen and a thin minimal music progress bar near the bottom, no readable text, the screen glow softly lighting the wall.",
+   "out": "generated-images/hero-media-kitchen-frame-movie-night.png"
+  },
+  {
+   "id": "off-dawn",
+   "mode": "edit",
+   "edit_target": "generated-images/hero-media-kitchen-frame-anchor.png",
+   "prompt": "Keep the exact same kitchen wall, digital photo frame position and size, camera angle, countertop objects and window unchanged. Change the time to early dawn: soft dim bluish pre-sunrise light from the window, quiet and calm, low light in the room. The frame screen is turned OFF: a plain dark glossy black screen with only a faint soft reflection, no image, no glow.",
+   "out": "generated-images/hero-media-kitchen-frame-off-dawn.png"
+  },
+  {
+   "id": "off-morning",
+   "mode": "edit",
+   "edit_target": "generated-images/hero-media-kitchen-frame-anchor.png",
+   "prompt": "Keep the exact same kitchen wall, digital photo frame position and size, camera angle, countertop objects and window unchanged. Change the time to a fresh bright morning: cool clean morning sunlight from the window, crisp soft shadows. The frame screen is turned OFF: a plain dark glossy black screen with only a faint soft reflection, no image, no glow.",
+   "out": "generated-images/hero-media-kitchen-frame-off-morning.png"
+  },
+  {
+   "id": "off-afternoon",
+   "mode": "edit",
+   "edit_target": "generated-images/hero-media-kitchen-frame-anchor.png",
+   "prompt": "Keep the exact same kitchen wall, digital photo frame position and size, camera angle, countertop objects and window unchanged. The frame screen is turned OFF: a plain dark glossy black screen with only a faint soft reflection, no image, no glow.",
+   "out": "generated-images/hero-media-kitchen-frame-off-afternoon.png"
+  },
+  {
+   "id": "off-evening",
+   "mode": "edit",
+   "edit_target": "generated-images/hero-media-kitchen-frame-anchor.png",
+   "prompt": "Keep the exact same kitchen wall, digital photo frame position and size, camera angle, countertop objects and window unchanged. Change the time to evening: warm golden-orange sunset light from the window, warm under-cabinet lights glowing softly. The frame screen is turned OFF: a plain dark glossy black screen with only a faint soft reflection, no image, no glow.",
+   "out": "generated-images/hero-media-kitchen-frame-off-evening.png"
+  },
+  {
+   "id": "off-night",
+   "mode": "edit",
+   "edit_target": "generated-images/hero-media-kitchen-frame-anchor.png",
+   "prompt": "Keep the exact same kitchen wall, digital photo frame position and size, camera angle, countertop objects and window unchanged. Change the time to night: the window is dark with distant city lights, the room lit only by a dim warm under-cabinet light, cozy and dark. The frame screen is turned OFF: a plain dark glossy black screen with only a faint soft reflection, no image, no glow.",
+   "out": "generated-images/hero-media-kitchen-frame-off-night.png"
+  }
+ ]
+}

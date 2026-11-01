@@ -406,6 +406,11 @@ export abstract class HeroCardBase extends LitElement {
 
   /** Legacy/compat: resolve a HeroConfig object down to a background URL. */
   protected _resolveHeroBackground(cfg: HeroConfig): string | undefined {
+    // v0.17 — template that renders a hero image base name (multi-entity states).
+    if (cfg.hero_image_template) {
+      const base = this._renderTemplate(cfg.hero_image_template).trim();
+      if (base) return this._resolveHeroImage(base, this.hass);
+    }
     // v0.13 — state-based hero image lookup takes precedence when configured.
     if (cfg.hero_image_by_state) {
       const { entity, map, default: fallback } = cfg.hero_image_by_state;
