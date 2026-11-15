@@ -7,7 +7,7 @@ const PRETENDARD_HREF =
 const FONT_IMPORT = unsafeCSS(`@import url('${PRETENDARD_HREF}');`);
 const FONT_STACK = `'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif`;
 
-export type RemoteKind = 'ac' | 'fan' | 'boiler';
+export type RemoteKind = 'ac' | 'fan' | 'boiler' | 'humidifier';
 
 @customElement('cardnews-remote-modal')
 export class CardnewsRemoteModal extends LitElement {
@@ -24,6 +24,8 @@ export class CardnewsRemoteModal extends LitElement {
   private _pendingAcTempTimer: number | null = null;
   @state() private _timerLocal: Record<string, number> = {};
   @state() private _fanLocalPct: number | null = null;
+  @state() private _pendingHumTarget: number | null = null;
+  private _pendingHumTimer: number | null = null;
 
   private _keydownHandler = (ev: KeyboardEvent) => {
     if (ev.key === 'Escape') this._close();
@@ -958,12 +960,164 @@ export class CardnewsRemoteModal extends LitElement {
     `;
   }
 
+  // ---------------------------------------------------------------- humidifier
+
+  /**
+   * 샤오미(xiaomi_miot) 가습기 부속 엔티티. humidifier.<base>_humidifier 에서
+   * 규칙대로 유도한다 (예: deerma_jsq2g_3e83 → select.deerma_jsq2g_3e83_fan_level).
+   */
+  private _humEntities(): { level?: string; light?: string; beep?: string; water?: string } {
+    const base = (this.entity.split('.')[1] ?? '').replace(/_humidifier$/, '');
+    const states = this.hass?.states ?? {};
+    const pick = (id: string): string | undefined => (states[id] ? id : undefined);
+    return {
+      level: pick(`select.${base}_fan_level`),
+      light: pick(`light.${base}_indicator_light`),
+      beep: pick(`switch.${base}_alarm`),
+      water: pick(`binary_sensor.${base}_water_shortage_fault`),
+    };
+  }
+
+  private _humSetTarget(v: number): void {
+    this._pendingHumTarget = v;
+    if (this._pendingHumTimer) window.clearTimeout(this._pendingHumTimer);
+    this._pendingHumTimer = window.setTimeout(() => { this._pendingHumTarget = null; }, 4000);
+    this._call('humidifier', 'set_humidity', { entity_id: this.entity, humidity: v });
+  }
+
+  private _renderHumidifier(): TemplateResult {
+    const e = this._ent();
+    const isOn = !!e && e.state === 'on';
+    const ids = this._humEntities();
+    const min = Number(e?.attributes.min_humidity) || 40;
+    const max = Number(e?.attributes.max_humidity) || 70;
+    const target = this._pendingHumTarget ?? (Number(e?.attributes.humidity) || 50);
+    const displayTarget = this._activeSliderId === 'hum-target' && this._dragValue !== null
+      ? Math.round(this._dragValue) : target;
+    const current = e?.attributes.current_humidity;
+    const modes = ((e?.attributes.available_modes as string[] | undefined) ?? [])
+      .filter((m) => m === 'Constant Humidity' || m === 'None');
+    const curMode = (e?.attributes.mode as string | undefined) ?? '';
+    const modeLabel: Record<string, string> = { 'Constant Humidity': '항습', None: '연속' };
+    const modeIcon: Record<string, string> = { 'Constant Humidity': 'mdi:water-percent', None: 'mdi:water' };
+    const levelSt = ids.level ? this.hass?.states[ids.level] : undefined;
+    const levels = (levelSt?.attributes.options as string[] | undefined) ?? [];
+    const curLevel = levelSt?.state ?? '';
+    const waterLow = ids.water ? this.hass?.states[ids.water]?.state === 'on' : false;
+    const toggles = [
+      ids.light ? { entity: ids.light, domain: 'light', label: '표시등', icon: 'mdi:led-on' } : null,
+      ids.beep ? { entity: ids.beep, domain: 'switch', label: '버튼 소리', icon: 'mdi:volume-high' } : null,
+    ].filter((x): x is { entity: string; domain: string; label: string; icon: string } => !!x);
+
+    return html`
+      <div class="cn-remote cn-remote--humidifier">
+        ${waterLow ? html`
+          <div class="cn-alert">
+            <ha-icon .icon=${'mdi:water-alert'} style="--mdc-icon-size:18px;width:18px;height:18px"></ha-icon>
+            <span>물통을 채워 주세요</span>
+          </div>
+        ` : nothing}
+
+        <!-- 전원 + 목표 습도 -->
+        <div class="cn-row cn-row--power">
+          <button
+            class="cn-btn cn-btn--power ${isOn ? 'cn-btn--active' : ''}"
+            @click=${() => this._call('humidifier', isOn ? 'turn_off' : 'turn_on', { entity_id: this.entity })}
+            title="전원"
+          >
+            <ha-icon .icon=${'mdi:power'} style="--mdc-icon-size:26px;width:26px;height:26px"></ha-icon>
+          </button>
+          <div class="cn-tempctl">
+            <button class="cn-btn cn-btn--step" ?disabled=${target <= min}
+              @click=${() => this._humSetTarget(Math.max(min, target - 1))}>−</button>
+            <div class="cn-tempctl__val">${displayTarget}<sup class="cn-tempctl__unit">%</sup></div>
+            <button class="cn-btn cn-btn--step" ?disabled=${target >= max}
+              @click=${() => this._humSetTarget(Math.min(max, target + 1))}>+</button>
+          </div>
+        </div>
+
+        <div class="cn-section">
+          <div class="cn-section__label">
+            <span>목표 습도</span>
+            <span class="cn-section__right">
+              ${current !== undefined ? html`<span class="cn-section__hint">현재 ${current}% → 목표 ${displayTarget}%</span>` : nothing}
+            </span>
+          </div>
+          ${this._renderSlider({
+            id: 'hum-target',
+            value: target, min, max, step: 1,
+            accent: '#38bdf8',
+            onCommit: (v) => this._humSetTarget(v),
+          })}
+        </div>
+
+        ${modes.length ? html`
+          <div class="cn-section">
+            <div class="cn-section__label"><span>모드</span></div>
+            <div class="cn-seg">
+              ${modes.map((m) => html`
+                <button
+                  class="cn-btn cn-btn--seg ${curMode === m ? 'cn-btn--active' : ''}"
+                  ?disabled=${!isOn}
+                  @click=${() => this._call('humidifier', 'set_mode', { entity_id: this.entity, mode: m })}
+                >
+                  <ha-icon .icon=${modeIcon[m]} style="--mdc-icon-size:16px;width:16px;height:16px"></ha-icon>
+                  <span>${modeLabel[m] ?? m}</span>
+                </button>
+              `)}
+            </div>
+          </div>
+        ` : nothing}
+
+        ${ids.level && levels.length ? html`
+          <div class="cn-section">
+            <div class="cn-section__label"><span>분무량</span></div>
+            <div class="cn-seg">
+              ${levels.map((o) => html`
+                <button
+                  class="cn-btn cn-btn--seg ${curLevel === o ? 'cn-btn--active' : ''}"
+                  ?disabled=${!isOn}
+                  @click=${() => this._call('select', 'select_option', { entity_id: ids.level as string, option: o })}
+                >${o.replace(/^Level/, '')}단</button>
+              `)}
+            </div>
+          </div>
+        ` : nothing}
+
+        ${toggles.length ? html`
+          <div class="cn-section">
+            <div class="cn-section__label"><span>부가 기능</span></div>
+            <div class="cn-extras">
+              ${toggles.map((x) => {
+                const on = this.hass?.states[x.entity]?.state === 'on';
+                return html`
+                  <button
+                    class="cn-btn cn-btn--extra ${on ? 'cn-btn--active' : ''}"
+                    @click=${() => this._call(x.domain, 'toggle', { entity_id: x.entity })}
+                    title=${x.label}
+                  >
+                    <ha-icon .icon=${x.icon} style="--mdc-icon-size:18px;width:18px;height:18px"></ha-icon>
+                    <span class="cn-extra__label">${x.label}</span>
+                    <span class="cn-extra__pill ${on ? 'cn-extra__pill--on' : ''}">
+                      <span class="cn-extra__dot"></span>
+                    </span>
+                  </button>
+                `;
+              })}
+            </div>
+          </div>
+        ` : nothing}
+      </div>
+    `;
+  }
+
   render(): TemplateResult {
-    const kindTitle: Record<string, string> = { ac: '에어컨', fan: '선풍기', boiler: '보일러' };
+    const kindTitle: Record<string, string> = { ac: '에어컨', fan: '선풍기', boiler: '보일러', humidifier: '가습기' };
     const kindIcon: Record<string, string> = {
       ac: 'mdi:air-conditioner',
       fan: 'mdi:fan',
       boiler: 'mdi:water-boiler',
+      humidifier: 'mdi:air-humidifier',
     };
     const title = this.deviceName || kindTitle[this.kind] || '리모컨';
     return html`
@@ -982,7 +1136,9 @@ export class CardnewsRemoteModal extends LitElement {
             </button>
           </div>
           <div class="cn-modal__body">
-            ${this.kind === 'boiler'
+            ${this.kind === 'humidifier'
+              ? this._renderHumidifier()
+              : this.kind === 'boiler'
               ? this._renderBoiler()
               : this.kind === 'ac'
                 ? this._renderAc()
@@ -1369,6 +1525,18 @@ export class CardnewsRemoteModal extends LitElement {
       gap: 10px;
       text-transform: none;
       letter-spacing: 0;
+    }
+    .cn-alert {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      font-size: 14px;
+      font-weight: 600;
     }
     .cn-section__hint {
       font-size: 13px;

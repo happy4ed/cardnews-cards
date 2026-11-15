@@ -49,7 +49,7 @@ export interface HeroAction {
   active_icon?: string;
   label?: string;
   action_type?: 'toggle' | 'remote_modal' | 'service' | 'light_modal' | 'tv_remote';
-  // For remote_modal: 'ac' | 'fan'. For tv_remote: the remote.* entity id
+  // For remote_modal: 'ac' | 'fan' | 'boiler' | 'humidifier'. For tv_remote: the remote.* entity id
   // (e.g. 'remote.shield_android_tv') that Android TV Remote 2 uses.
   remote?: 'ac' | 'fan' | string;
   // tv_remote only — media_player.* for source/power display
