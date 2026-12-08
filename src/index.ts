@@ -8,6 +8,7 @@ import './cards/cardnews-remote-modal';
 import './cards/cardnews-tv-remote-modal';
 import './cards/cardnews-light-modal';
 import './cards/cardnews-event-modal';
+import './cards/cardnews-toggle-modal';
 
 interface CustomCardEntry {
   type: string;

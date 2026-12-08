@@ -27,6 +27,7 @@ import { openRemoteModal, type CardnewsRemoteModal } from '../cards/cardnews-rem
 import { openTvRemoteModal, type CardnewsTvRemoteModal } from '../cards/cardnews-tv-remote-modal.js';
 import { openLightModal, type CardnewsLightModal } from '../cards/cardnews-light-modal.js';
 import { openCalendarEventModal, type CardnewsEventModal } from '../cards/cardnews-event-modal.js';
+import { openToggleModal, type CardnewsToggleModal } from '../cards/cardnews-toggle-modal.js';
 
 /**
  * HeroCardBase — LitElement base class shared by all CardNews cards.
@@ -547,10 +548,21 @@ export abstract class HeroCardBase extends LitElement {
           : nothing}
         ${status.text
           ? html`
-              <div class="cn-status cn-status--${status.color}">
-                <span class="cn-status__dot"></span>
-                <span class="cn-status__text">${status.text}</span>
-              </div>
+              ${cfg.status_modal && cfg.status_modal.rows?.length
+                ? html`<button
+                    class="cn-status cn-status--btn cn-status--${status.color}"
+                    aria-haspopup="dialog"
+                    aria-label=${`${status.text} — 눌러서 수동 설정`}
+                    @click=${(ev: Event) => { ev.stopPropagation(); this._openStatusModal(cfg); }}
+                  >
+                    <span class="cn-status__dot"></span>
+                    <span class="cn-status__text">${status.text}</span>
+                    ${this._renderIcon('mdi:chevron-down', 14)}
+                  </button>`
+                : html`<div class="cn-status cn-status--${status.color}">
+                    <span class="cn-status__dot"></span>
+                    <span class="cn-status__text">${status.text}</span>
+                  </div>`}
             `
           : nothing}
         ${cfg.hero_actions && cfg.hero_actions.length
@@ -1081,6 +1093,7 @@ export abstract class HeroCardBase extends LitElement {
   }
 
   protected override updated(changed: Map<string, unknown>): void {
+    if (this._statusModalEl?.isConnected && this.hass) this._statusModalEl.hass = this.hass;
     // Kick off calendar_events refetches when hass first arrives or ages out
     if (changed.has('hass')) {
       this._maybeFetchCalendarRows();
@@ -1615,6 +1628,21 @@ export abstract class HeroCardBase extends LitElement {
     }
   }
 
+  private _statusModalEl?: CardnewsToggleModal;
+
+  protected _openStatusModal(cfg: HeroConfig): void {
+    if (!this.hass || !cfg.status_modal) return;
+    if (this._statusModalEl?.isConnected) return;
+    const el = openToggleModal({
+      hass: this.hass,
+      rows: cfg.status_modal.rows,
+      title: cfg.status_modal.title,
+      note: cfg.status_modal.note,
+    });
+    this._statusModalEl = el;
+    el.addEventListener('close', () => { this._statusModalEl = undefined; }, { once: true });
+  }
+
   protected _fireMoreInfo(entityId: string): void {
     const ev = new CustomEvent('hass-more-info', {
       bubbles: true,
@@ -1874,6 +1902,19 @@ export abstract class HeroCardBase extends LitElement {
       font-size: var(--cn-font-status);
       line-height: 1;
     }
+    /* v0.18 — tappable status pill: 44px hit area without changing its look */
+    .cn-status--btn {
+      border: 0;
+      margin: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cn-status--btn::after {
+      content: '';
+      position: absolute;
+      inset: -10px -8px;
+    }
+    .cn-status--btn:focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; }
     .cn-hero--light .cn-status {
       background: var(--cn-chip-light-bg);
       color: var(--cn-chip-light-fg);

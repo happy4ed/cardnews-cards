@@ -101,6 +101,12 @@ export interface HeroConfig {
   // v0.11 — dynamic status via template. status_template returns a StatusColor keyword.
   status_template?: string;
   status_text_template?: string;
+  // v0.18 — tapping the status chip opens a modal with on/off rows
+  status_modal?: {
+    title?: string;
+    note?: string;
+    rows: Array<{ entity: string; label?: string; icon?: string; on_label?: string; off_label?: string }>;
+  };
   size?: 'md' | 'lg';
   hero_theme?: HeroTheme;
   // v0.8 — light glow overlay
